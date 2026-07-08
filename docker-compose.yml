@@ -103,6 +103,29 @@ services:
     networks:
       - foodhub-network
 
+  restaurant-service:
+    build:
+      context: ./services/restaurant-service
+      dockerfile: Dockerfile
+    container_name: foodhub-restaurant-service
+    environment:
+      RESTAURANT_MONGODB_URL: mongodb://foodhub:foodhub_pass@mongodb:27017
+      RESTAURANT_DATABASE_NAME: restaurantdb
+      RESTAURANT_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      RESTAURANT_JWT_SECRET: my-super-secret-key-that-is-at-least-256-bits-long-for-hs256
+    ports:
+      - "8082:8082"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8082/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - foodhub-network
+
 volumes:
   postgres_data:
   mongo_data:
