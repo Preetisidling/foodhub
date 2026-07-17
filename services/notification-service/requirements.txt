@@ -1,0 +1,9 @@
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+redis[hiredis]==5.0.1
+pydantic==2.5.3
+pydantic-settings==2.1.0
+httpx==0.25.2
+pytest==7.4.4
+pytest-asyncio==0.23.3
+fakeredis[json]==2.21.0

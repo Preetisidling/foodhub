@@ -1,0 +1,88 @@
+services:
+  - type: web
+    name: foodhub-api-gateway
+    runtime: docker
+    dockerfilePath: ./services/api-gateway/Dockerfile
+    dockerContext: ./services/api-gateway
+    plan: free
+    envVars:
+      - key: USER_SERVICE_URL
+        fromService:
+          name: foodhub-user-service
+          type: web
+          property: hostport
+      - key: RESTAURANT_SERVICE_URL
+        fromService:
+          name: foodhub-restaurant-service
+          type: web
+          property: hostport
+      - key: ORDER_SERVICE_URL
+        fromService:
+          name: foodhub-order-service
+          type: web
+          property: hostport
+      - key: NOTIFICATION_SERVICE_URL
+        fromService:
+          name: foodhub-notification-service
+          type: web
+          property: hostport
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: foodhub-user-service
+    runtime: docker
+    dockerfilePath: ./services/user-service/Dockerfile
+    dockerContext: ./services/user-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+
+  - type: web
+    name: foodhub-restaurant-service
+    runtime: docker
+    dockerfilePath: ./services/restaurant-service/Dockerfile
+    dockerContext: ./services/restaurant-service
+    plan: free
+    envVars:
+      - key: RESTAURANT_MONGODB_URL
+        sync: false
+      - key: RESTAURANT_DATABASE_NAME
+        value: restaurantdb
+      - key: RESTAURANT_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: foodhub-order-service
+    runtime: docker
+    dockerfilePath: ./services/order-service/Dockerfile
+    dockerContext: ./services/order-service
+    plan: free
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: REDIS_URL
+        sync: false
+
+  - type: web
+    name: foodhub-notification-service
+    runtime: docker
+    dockerfilePath: ./services/notification-service/Dockerfile
+    dockerContext: ./services/notification-service
+    plan: free
+    envVars:
+      - key: NOTIFICATION_REDIS_URL
+        sync: false
