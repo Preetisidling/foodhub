@@ -8,6 +8,11 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/orderdb}
     username: ${DB_USER:foodhub}
     password: ${DB_PASSWORD:foodhub_pass}
+    hikari:
+      maximum-pool-size: 5
+      max-lifetime: 300000
+      idle-timeout: 60000
+      connection-timeout: 20000
   jpa:
     hibernate:
       ddl-auto: update
