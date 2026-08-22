@@ -86,3 +86,20 @@ services:
     envVars:
       - key: NOTIFICATION_REDIS_URL
         sync: false
+
+  - type: web
+    name: foodhub-frontend
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    plan: free
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: foodhub-api-gateway
+          type: web
+          property: host
