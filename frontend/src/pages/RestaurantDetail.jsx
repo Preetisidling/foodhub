@@ -4,8 +4,9 @@ import api from "../api/axios";
 import { useCart } from "../context/CartContext";
 import {
   Container, Typography, Box, Card, CardContent, Button,
-  Divider, Snackbar, Alert,
+  Divider, Snackbar, Alert, Chip, Paper,
 } from "@mui/material";
+import { AccessTime, LocationOn, AddShoppingCart } from "@mui/icons-material";
 
 export default function RestaurantDetail() {
   const { id } = useParams();
@@ -32,38 +33,64 @@ export default function RestaurantDetail() {
   if (!restaurant) return <Typography>Loading...</Typography>;
 
   return (
-    <Container sx={{ mt: 3 }}>
-      <Typography variant="h4">{restaurant.name}</Typography>
-      <Typography color="text.secondary" gutterBottom>
-        {restaurant.cuisine} | {restaurant.city} | {restaurant.opening_hours}
-      </Typography>
-      <Typography gutterBottom>{restaurant.description}</Typography>
-      <Divider sx={{ my: 2 }} />
+    <Box>
+      <Paper sx={{ background: "linear-gradient(135deg, #FF6B35 0%, #E55A2B 100%)",
+        color: "#fff", py: 5, px: 3, borderRadius: 0 }} elevation={0}>
+        <Container>
+          <Typography variant="h3" sx={{ fontWeight: 700 }}>{restaurant.name}</Typography>
+          <Box sx={{ display: "flex", gap: 2, mt: 1.5, flexWrap: "wrap", alignItems: "center" }}>
+            <Chip label={restaurant.cuisine} sx={{ bgcolor: "rgba(255,255,255,0.2)", color: "#fff" }} />
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <LocationOn sx={{ fontSize: 18 }} />
+              <Typography>{restaurant.city}</Typography>
+            </Box>
+            {restaurant.opening_hours && (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                <AccessTime sx={{ fontSize: 18 }} />
+                <Typography>{restaurant.opening_hours}</Typography>
+              </Box>
+            )}
+          </Box>
+          {restaurant.description && (
+            <Typography sx={{ mt: 2, opacity: 0.9 }}>{restaurant.description}</Typography>
+          )}
+        </Container>
+      </Paper>
 
-      {restaurant.menu.map((category) => (
-        <Box key={category.name} sx={{ mb: 3 }}>
-          <Typography variant="h5" gutterBottom>{category.name}</Typography>
-          {category.items.map((item) => (
-            <Card key={item.id} sx={{ mb: 1 }}>
-              <CardContent sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <Box>
-                  <Typography variant="h6">{item.name}</Typography>
-                  <Typography variant="body2" color="text.secondary">{item.description}</Typography>
-                  <Typography variant="h6" color="primary">${item.price.toFixed(2)}</Typography>
-                </Box>
-                <Button variant="contained" onClick={() => handleAddToCart(item)}
-                  disabled={!item.available}>
-                  {item.available ? "Add to Cart" : "Unavailable"}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </Box>
-      ))}
+      <Container sx={{ mt: 4, mb: 4 }}>
+        {restaurant.menu.map((category) => (
+          <Box key={category.name} sx={{ mb: 4 }}>
+            <Typography variant="h5" sx={{ mb: 2, pb: 1, borderBottom: "2px solid #FF6B35" }}>
+              {category.name}
+            </Typography>
+            {category.items.map((item) => (
+              <Card key={item.id} sx={{ mb: 2 }}>
+                <CardContent sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", p: 2.5 }}>
+                  <Box>
+                    <Typography variant="h6" sx={{ fontSize: "1.1rem" }}>{item.name}</Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                      {item.description}
+                    </Typography>
+                    <Typography variant="h6" color="primary" sx={{ mt: 1 }}>
+                      ${item.price.toFixed(2)}
+                    </Typography>
+                  </Box>
+                  <Button variant="contained" startIcon={<AddShoppingCart />}
+                    onClick={() => handleAddToCart(item)} disabled={!item.available}
+                    sx={{ minWidth: 140 }}>
+                    {item.available ? "Add" : "Unavailable"}
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </Box>
+        ))}
+      </Container>
 
-      <Snackbar open={snackbar} autoHideDuration={2000} onClose={() => setSnackbar(false)}>
-        <Alert severity="success">Added to cart!</Alert>
+      <Snackbar open={snackbar} autoHideDuration={2000} onClose={() => setSnackbar(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
+        <Alert severity="success" variant="filled">Added to cart!</Alert>
       </Snackbar>
-    </Container>
+    </Box>
   );
 }
